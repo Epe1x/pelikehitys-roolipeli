@@ -137,6 +137,7 @@ public class MerchantInteraction : MonoBehaviour
 
         if (added)
         {
+            PlayerDataManager.Instance.KeepItem(arrowItem);
             player.UpdateInventoryUI();
             Debug.Log("Arrow added to inventory: " + arrowItem.itemName);
         }

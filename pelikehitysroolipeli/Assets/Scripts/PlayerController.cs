@@ -2,6 +2,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour, IDamageable
 {
@@ -19,19 +22,23 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Merchant currentMerchant;
     private MerchantInteraction merchantInteraction;
 
-    public Reppu playerReppu = new Reppu();
-    //public TMP_Text inventoryText;
+    public Reppu playerReppu => PlayerDataManager.Instance.reppu;
 
-    public Nuoli chosenArrow;
+    public Nuoli chosenArrow
+    {
+        get => PlayerDataManager.Instance.chosenArrow;
+        set => PlayerDataManager.Instance.chosenArrow = value;
+    }
     public Tavara chosenWeapon;
     public Transform inventoryContent;
     public GameObject inventoryItemPrefab;
     public GameObject InventoryPanel;
     Button inventoryButton;
 
-    float lastShotTime = 0;
-    public float shootCooldown = 0.5f;
-    public GameObject[] arrowPrefabs;
+    [Header("Shooting")]
+    float lastShotTime = -100f;
+    public float shootCooldown = 0.4f;
+    public float fireDistance = 0.6f;
     public Transform firePoint;
 
 
@@ -63,20 +70,22 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         doorUI.SetActive(false);
         InventoryPanel.SetActive(false);
+
+        UpdateInventoryUI();
     }
 
     void Update()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            if (Time.time < lastShotTime + shootCooldown)
+                return;
+
             Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             mousePos.z = 0;
-
-            Vector2 direction = (mousePos - transform.position).normalized;
-
-            float distance = 0.5f;
-
-            firePoint.position = transform.position + (Vector3)(direction * distance);
 
             ShootArrow(mousePos);
         }
@@ -136,15 +145,20 @@ public class PlayerController : MonoBehaviour, IDamageable
         {
             Tavara item = other.GetComponent<Tavara>();
 
+            // Lennossa olevaa nuolta ei voi poimia
+            ArrowController flyingArrow = other.GetComponent<ArrowController>();
+            if (flyingArrow != null && flyingArrow.IsFlying)
+                return;
+
             if (item != null)
             {
                 if (playerReppu.AddItem(item))
                 {
                     Debug.Log("Picked up: " + item.itemName);
 
-                    UpdateInventoryUI();
+                    PlayerDataManager.Instance.KeepItem(item);
 
-                    other.gameObject.SetActive(false);
+                    UpdateInventoryUI();
                 }
                 else
                 {
@@ -238,33 +252,69 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void ShootArrow(Vector3 target)
     {
-        if (chosenArrow == null)
+        Nuoli arrow = GetArrowToShoot();
+        if (arrow == null)
         {
-            Debug.Log("No arrow selected!");
+            Debug.Log("Ei nuolia! Poimi tai osta nuolia.");
             return;
         }
 
-        int index = (int)chosenArrow.ArrowType;
+        lastShotTime = Time.time;
 
-        GameObject arrowObj = Instantiate(
-            arrowPrefabs[index],
-            firePoint.position,
-            Quaternion.identity
-        );
+        Vector2 direction = ((Vector2)(target - transform.position)).normalized;
+        if (direction == Vector2.zero)
+            direction = Vector2.right;
 
-        ArrowController arrowController = arrowObj.GetComponent<ArrowController>();
+        Vector3 spawnPosition = transform.position + (Vector3)(direction * fireDistance);
+        if (firePoint != null)
+        {
+            firePoint.position = spawnPosition;
+            firePoint.right = direction;
+        }
 
-        Vector2 direction = (target - transform.position).normalized;
-        firePoint.right = direction;
+        playerReppu.RemoveItem(arrow);
+        GameObject arrowObj = arrow.gameObject;
+        arrowObj.transform.SetParent(null);
+        SceneManager.MoveGameObjectToScene(arrowObj, SceneManager.GetActiveScene());
+        arrowObj.transform.position = spawnPosition;
+        arrowObj.SetActive(true);
 
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        arrowObj.transform.rotation = Quaternion.Euler(0, 0, angle);
+        arrowObj.GetComponent<ArrowController>().Launch(direction, transform);
 
-        arrowController.Launch(direction);
+        if (chosenArrow == arrow)
+        {
+            chosenArrow = FindArrow(arrow.ArrowType);
+        }
+
+        UpdateInventoryUI();
+    }
+
+    Nuoli GetArrowToShoot()
+    {
+        if (chosenArrow != null && playerReppu.GetItems().Contains(chosenArrow))
+            return chosenArrow;
+
+        chosenArrow = FindArrow(null);
+        return chosenArrow;
+    }
+
+    Nuoli FindArrow(ArrowType? type)
+    {
+        foreach (Tavara item in playerReppu.GetItems())
+        {
+            if (item is Nuoli nuoli && (type == null || nuoli.ArrowType == type))
+                return nuoli;
+        }
+        return null;
     }
 
     public void TakeDamage(int amount)
     {
         PlayerDataManager.Instance.RemoveHealth(amount);
+    }
+
+    public UnityEvent GetDeathEvent()
+    {
+        return PlayerDataManager.Instance.GetDeathEvent();
     }
 }

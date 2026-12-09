@@ -5,6 +5,12 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     public enum SoundEffects
     {
         BuyItem,
@@ -21,7 +27,7 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Debug.Log("Pelissä on liikaa AudioManager objekteka");
+            Debug.Log("Pelissï¿½ on liikaa AudioManager objekteka");
             Destroy(gameObject);
             return;
         }

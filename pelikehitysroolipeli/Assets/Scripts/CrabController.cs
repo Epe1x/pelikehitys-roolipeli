@@ -1,11 +1,22 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class CrabController : MonoBehaviour, IDamageable
 {
     public int health = 20;
 
+    private UnityEvent deathEvent = new UnityEvent();
+    private bool isDead = false;
+
+    public UnityEvent GetDeathEvent()
+    {
+        return deathEvent;
+    }
+
     public void TakeDamage(int amount)
     {
+        if (isDead) return;
+
         health -= amount;
 
         if (health <= 0)
@@ -16,6 +27,8 @@ public class CrabController : MonoBehaviour, IDamageable
 
     private void Die()
     {
+        isDead = true;
+        deathEvent.Invoke();
         Destroy(gameObject);
     }
 

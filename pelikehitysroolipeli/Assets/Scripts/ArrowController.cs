@@ -1,61 +1,96 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class ArrowController : MonoBehaviour
 {
-    public float speed = 10;
+    public float speed = 14f;
+    public float maxDistance = 12f;
+
+    [Tooltip("Nuolen kuva osoittaa ylöspäin, joten sitä käännetään -90 astetta lentosuuntaan nähden")]
+    public float spriteAngleOffset = -90f;
+
+    public bool IsFlying { get; private set; }
+
     Rigidbody2D rb;
+    Collider2D col;
+    Nuoli nuoli;
+    Vector2 startPosition;
+    Vector2 flyDirection;
+    Transform shooter;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        col = GetComponent<Collider2D>();
+        nuoli = GetComponent<Nuoli>();
 
-        Collider2D arrowCol = GetComponent<Collider2D>();
-        Collider2D playerCol = GameObject.FindGameObjectWithTag("Player").GetComponent<Collider2D>();
-
-        Physics2D.IgnoreCollision(arrowCol, playerCol);
+        MakePickup();
     }
 
-    public void Launch(Vector2 direction)
+    void MakePickup()
     {
-        if (rb == null)
-        {
-            return;
-        }
-
-        rb.linearVelocity = direction * speed;
+        IsFlying = false;
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        col.isTrigger = true;
     }
 
-    public ArrowType arrowType;
+    public void Launch(Vector2 direction, Transform shotBy)
+    {
+        shooter = shotBy;
+        flyDirection = direction.normalized;
+        startPosition = transform.position;
+        IsFlying = true;
+
+        float angle = Mathf.Atan2(flyDirection.y, flyDirection.x) * Mathf.Rad2Deg + spriteAngleOffset;
+        transform.rotation = Quaternion.Euler(0, 0, angle);
+
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        col.isTrigger = true;
+        rb.linearVelocity = flyDirection * speed;
+    }
+
+    void Update()
+    {
+        if (IsFlying && Vector2.Distance(startPosition, transform.position) >= maxDistance)
+        {
+            Land();
+        }
+    }
+
+    void Land()
+    {
+        MakePickup();
+    }
+
     private int GetDamage()
     {
-        switch (arrowType)
+        if (nuoli == null)
         {
-            case ArrowType.Aloittelijanuoli:
-                return 1;
-            case ArrowType.Perusnuoli:
-                return 10;
-            case ArrowType.Eliittinuoli:
-                return 30;
-            default:
-                return 1;
+            return 1;
         }
+        return ArrowDatabase.GetArrowDamage(nuoli.ArrowType);
     }
 
-    void OnCollisionEnter2D(Collision2D other)
+    void OnTriggerEnter2D(Collider2D other)
     {
-        IDamageable damageable = other.gameObject.GetComponent<IDamageable>();
+        if (!IsFlying) return;
+        if (other.isTrigger) return;
 
+        if (shooter != null && other.transform.IsChildOf(shooter)) return;
+        if (other.GetComponentInParent<PlayerController>() != null) return;
+
+        IDamageable damageable = other.GetComponentInParent<IDamageable>();
         if (damageable != null)
         {
             Debug.Log("Arrow hit: " + other.gameObject.name);
             damageable.TakeDamage(GetDamage());
-            Destroy(gameObject); 
+            Destroy(gameObject);
+            return;
         }
 
-        if (!other.gameObject.CompareTag("Player"))
-        {
-            Debug.Log("Arrow hit: " + other.gameObject.name);
-            Destroy(gameObject);
-        }
+        transform.position = (Vector2)transform.position - flyDirection * 0.3f;
+        Land();
     }
 }
