@@ -28,6 +28,7 @@ public class CrabController : MonoBehaviour, IDamageable
     private void Die()
     {
         isDead = true;
+        AudioManager.Play(SoundEffect.EnemyDeath);
         deathEvent.Invoke();
         Destroy(gameObject);
     }

@@ -44,6 +44,8 @@ public class PlayerDataManager : MonoBehaviour, IDamageable
     public Reppu reppu = new Reppu();
     [HideInInspector]
     public Nuoli chosenArrow;
+    [HideInInspector]
+    public Weapon equippedWeapon;   // Valittu ase säilyy kentästä toiseen
 
     public void KeepItem(Tavara item)
     {
@@ -71,6 +73,7 @@ public class PlayerDataManager : MonoBehaviour, IDamageable
         }
         reppu = new Reppu();
         chosenArrow = null;
+        equippedWeapon = null;
     }
 
     [Header("Save Game")]
@@ -102,6 +105,7 @@ public class PlayerDataManager : MonoBehaviour, IDamageable
             data.items.Add(item.itemName);
         }
         data.chosenArrowIndex = chosenArrow != null ? items.IndexOf(chosenArrow) : -1;
+        data.equippedWeaponIndex = equippedWeapon != null ? items.IndexOf(equippedWeapon) : -1;
 
         try
         {
@@ -167,6 +171,10 @@ public class PlayerDataManager : MonoBehaviour, IDamageable
         if (data.chosenArrowIndex >= 0 && data.chosenArrowIndex < items.Count)
         {
             chosenArrow = items[data.chosenArrowIndex] as Nuoli;
+        }
+        if (data.equippedWeaponIndex >= 0 && data.equippedWeaponIndex < items.Count)
+        {
+            equippedWeapon = items[data.equippedWeaponIndex] as Weapon;
         }
 
         UpdateUI();
@@ -341,6 +349,7 @@ public class SaveGameData
 
     public List<string> items = new List<string>();   // Repun tavarat (itemName)
     public int chosenArrowIndex = -1;
+    public int equippedWeaponIndex = -1;   // Valittu ase (indeksi repussa)
 
     public string saveTime;
 }

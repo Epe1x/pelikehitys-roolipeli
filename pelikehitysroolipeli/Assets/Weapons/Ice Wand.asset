@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e0f6a2b3c4d4e5f8a9b0c1d2e3f4a51, type: 3}
+  m_Name: Ice Wand
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponDataSO
+  weaponName: Ice Wand
+  weaponType: 2
+  sprite: {fileID: -1089771382, guid: be6c6fb71095387478791db9b775bc03, type: 3}
+  damage: 30
+  range: 12
+  cooldown: 0.6
+  projectileSpeed: 12
+  attackSound: 11
+  projectilePrefab: {fileID: 8200000000000000001, guid: a1b2c3d4e5f64a7b8c9d0e1f2a3b4c02, type: 3}

@@ -29,23 +29,24 @@ public class PlayerController : MonoBehaviour, IDamageable
         get => PlayerDataManager.Instance.chosenArrow;
         set => PlayerDataManager.Instance.chosenArrow = value;
     }
-    public Tavara chosenWeapon;
+    PlayerWeaponManager weaponManager;
+
+    [Header("Audio")]
+    [Tooltip("Pelaajan oma äänilähde jatkuville äänille (kävely)")]
+    public AudioSource footstepSource;
     public Transform inventoryContent;
     public GameObject inventoryItemPrefab;
     public GameObject InventoryPanel;
     Button inventoryButton;
 
-    [Header("Shooting")]
-    float lastShotTime = -100f;
-    public float shootCooldown = 0.4f;
-    public float fireDistance = 0.6f;
-    public Transform firePoint;
 
 
     void Start()
     {
         lastMovement = Vector2.zero;
         rb = GetComponent<Rigidbody2D>();
+        weaponManager = GetComponent<PlayerWeaponManager>();
+        if (footstepSource == null) footstepSource = GetComponent<AudioSource>();
 
         merchantInteraction = FindFirstObjectByType<MerchantInteraction>();
         if (merchantInteraction == null)
@@ -81,19 +82,42 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
                 return;
 
-            if (Time.time < lastShotTime + shootCooldown)
-                return;
-
             Vector3 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
             mousePos.z = 0;
 
-            ShootArrow(mousePos);
+            // Hyökkäys hoidetaan valitulla aseella
+            if (weaponManager != null)
+            {
+                weaponManager.Attack(mousePos);
+            }
         }
     }
 
     private void FixedUpdate()  
     {
         rb.MovePosition(rb.position + lastMovement * moveSpeed * Time.fixedDeltaTime);
+
+        // Kävelyääni soi kun pelaaja liikkuu
+        if (AudioManager.Instance != null && footstepSource != null)
+        {
+            if (lastMovement.sqrMagnitude > 0.01f) AudioManager.Instance.PlayLoop(SoundEffect.Footsteps, footstepSource);
+            else if (footstepSource.isPlaying) AudioManager.Instance.StopLoop(footstepSource);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (AudioManager.Instance != null && footstepSource != null) AudioManager.Instance.StopLoop(footstepSource);
+    }
+
+    // Pelaaja törmää seinään (tai muuhun kiinteään esteeseen, joka ei ole vihollinen)
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (lastMovement.sqrMagnitude < 0.01f) return;
+        if (collision.collider.GetComponentInParent<IDamageable>() != null) return;
+        if (collision.collider.CompareTag("Item")) return;
+
+        AudioManager.Play(SoundEffect.PlayerHitWall);
     }
 
     void OnOpenButton()
@@ -138,6 +162,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 {
                     merchantInteraction.SetCurrentMerchant(currentMerchant);
                     merchantInteraction.OpenMerchantUI();
+                    AudioManager.Play(SoundEffect.MerchantFound);
                 }
             }
         }
@@ -146,7 +171,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             Tavara item = other.GetComponent<Tavara>();
 
             // Lennossa olevaa nuolta ei voi poimia
-            ArrowController flyingArrow = other.GetComponent<ArrowController>();
+            ProjectileController flyingArrow = other.GetComponent<ProjectileController>();
             if (flyingArrow != null && flyingArrow.IsFlying)
                 return;
 
@@ -155,14 +180,22 @@ public class PlayerController : MonoBehaviour, IDamageable
                 if (playerReppu.AddItem(item))
                 {
                     Debug.Log("Picked up: " + item.itemName);
+                    AudioManager.Play(SoundEffect.ItemPickup);
 
                     PlayerDataManager.Instance.KeepItem(item);
+
+                    // Ensimmäinen löydetty ase otetaan heti käyttöön
+                    if (item is Weapon weapon && weaponManager != null && weaponManager.CurrentWeapon == null)
+                    {
+                        weaponManager.SetWeapon(weapon);
+                    }
 
                     UpdateInventoryUI();
                 }
                 else
                 {
                     Debug.Log("Inventory full!");
+                    AudioManager.Play(SoundEffect.InvalidAction);
                 }
             }
         }
@@ -250,43 +283,33 @@ public class PlayerController : MonoBehaviour, IDamageable
         InventoryPanel.SetActive(!InventoryPanel.activeSelf);
     }
 
-    public void ShootArrow(Vector3 target)
+    /// <summary>
+    /// Ottaa repusta nuolen ammuttavaksi: nuoli poistetaan repusta, tuodaan kenttään
+    /// annettuun kohtaan ja aktivoidaan. Palauttaa null jos nuolia ei ole.
+    /// </summary>
+    public Nuoli TakeArrow(Vector3 position)
     {
         Nuoli arrow = GetArrowToShoot();
         if (arrow == null)
         {
-            Debug.Log("Ei nuolia! Poimi tai osta nuolia.");
-            return;
-        }
-
-        lastShotTime = Time.time;
-
-        Vector2 direction = ((Vector2)(target - transform.position)).normalized;
-        if (direction == Vector2.zero)
-            direction = Vector2.right;
-
-        Vector3 spawnPosition = transform.position + (Vector3)(direction * fireDistance);
-        if (firePoint != null)
-        {
-            firePoint.position = spawnPosition;
-            firePoint.right = direction;
+            return null;
         }
 
         playerReppu.RemoveItem(arrow);
         GameObject arrowObj = arrow.gameObject;
         arrowObj.transform.SetParent(null);
         SceneManager.MoveGameObjectToScene(arrowObj, SceneManager.GetActiveScene());
-        arrowObj.transform.position = spawnPosition;
+        arrowObj.transform.position = position;
         arrowObj.SetActive(true);
 
-        arrowObj.GetComponent<ArrowController>().Launch(direction, transform);
-
+        // Valitaan automaattisesti seuraava samanlainen nuoli
         if (chosenArrow == arrow)
         {
             chosenArrow = FindArrow(arrow.ArrowType);
         }
 
         UpdateInventoryUI();
+        return arrow;
     }
 
     Nuoli GetArrowToShoot()
@@ -310,6 +333,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void TakeDamage(int amount)
     {
+        AudioManager.Play(SoundEffect.PlayerHurt);
         PlayerDataManager.Instance.RemoveHealth(amount);
     }
 

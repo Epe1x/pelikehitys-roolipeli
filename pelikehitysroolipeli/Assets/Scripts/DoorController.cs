@@ -71,25 +71,31 @@ public class DoorController : MonoBehaviour
             case Toiminto.sulje when ovenTila == Oventila.auki:
                 ovenTila = Oventila.kiinni;
                 doorSprite.sprite = ClosedDoorSprite;
+                AudioManager.Play(SoundEffect.DoorClose);
                 break;
 
             case Toiminto.avaa when ovenTila == Oventila.kiinni:
                 ovenTila = Oventila.auki;
                 doorSprite.sprite = OpenDoorSprite;
+                AudioManager.Play(SoundEffect.DoorOpen);
                 break;
 
             case Toiminto.lukitse when ovenTila == Oventila.kiinni:
                 ovenTila = Oventila.lukossa;
                 lockSprite.sprite = LockedSprite;
+                AudioManager.Play(SoundEffect.DoorLock);
                 break;
 
             case Toiminto.avaalukko when ovenTila == Oventila.lukossa:
                 ovenTila = Oventila.kiinni;
                 lockSprite.sprite = UnlockedSprite;
+                AudioManager.Play(SoundEffect.DoorLock);
                 break;
 
             default:
+                // Esim. lukitun oven avaaminen ei onnistu
                 Console.WriteLine("Virhe");
+                AudioManager.Play(SoundEffect.InvalidAction);
                 break;
         }
     }

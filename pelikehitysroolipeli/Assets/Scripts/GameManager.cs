@@ -135,7 +135,10 @@ public class GameManager : MonoBehaviour
     private void SetGameRunning(bool running)
     {
         Time.timeScale = running ? 1f : 0f;
-        AudioListener.pause = !running;
+
+        // Tauolla musiikki hiljenee ja ääniefektit pysähtyvät
+        if (AudioManager.Instance != null) AudioManager.Instance.SetPaused(!running);
+        else AudioListener.pause = !running;
 
         PlayerController player = FindFirstObjectByType<PlayerController>();
         if (player != null)
@@ -175,6 +178,7 @@ public class GameManager : MonoBehaviour
     {
         bool saved = PlayerDataManager.Instance != null && PlayerDataManager.Instance.SaveData();
         string message = saved ? "Peli tallennettu" : "Tallennus epäonnistui";
+        AudioManager.Play(saved ? SoundEffect.GameSaved : SoundEffect.InvalidAction);
         if (pauseScreen != null) pauseScreen.SetMessage(message);
         else Toast.Show(message);
     }
@@ -185,6 +189,7 @@ public class GameManager : MonoBehaviour
         if (!loading)
         {
             string message = "Tallennusta ei löytynyt";
+            AudioManager.Play(SoundEffect.InvalidAction);
             if (pauseScreen != null) pauseScreen.SetMessage(message);
             else Toast.Show(message);
         }
@@ -282,6 +287,12 @@ public class GameManager : MonoBehaviour
 
         ChangeState(GameState.Victory);
         victoryScreen = VictoryScreen.Create(RestartGame);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusic();
+            AudioManager.Instance.PlaySound(SoundEffect.Victory);
+        }
     }
 
     public void RestartGame()

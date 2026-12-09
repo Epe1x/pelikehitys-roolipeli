@@ -1,13 +1,6 @@
 using UnityEngine;
 
-public class Miekka : Tavara
+// Miekka: lähitaisteluase. Ominaisuudet (vahinko, kantama, isku) tulevat WeaponDataSO:sta.
+public class Miekka : Weapon
 {
-    public int damage = 10;
-
-    public override bool Use(PlayerController player)
-    {
-        player.chosenWeapon = this;
-        Debug.Log("Sword chosen");
-        return true;
-    }
 }

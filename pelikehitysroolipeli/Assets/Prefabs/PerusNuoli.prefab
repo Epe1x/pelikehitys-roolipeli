@@ -155,6 +155,8 @@ MonoBehaviour:
   itemName: Perus nuoli
   weight: 0.1
   volume: 0.2
+  damage: 25
+  range: 12
   ArrowType: 2
   arrowPrefab: {fileID: 8273406503929629108}
 --- !u!50 &545577471567136907
@@ -195,6 +197,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e4f65a6915a07845b0b99959c7f3ddb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ArrowController
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileController
   speed: 10
   arrowType: 0

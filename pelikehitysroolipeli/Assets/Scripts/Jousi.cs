@@ -1,13 +1,6 @@
 using UnityEngine;
 
-public class Jousi : Tavara
+// Jousi: ampuu repussa olevia nuolia. Ominaisuudet tulevat WeaponDataSO:sta.
+public class Jousi : Weapon
 {
-    public int range = 5;
-
-    public override bool Use(PlayerController player)
-    {
-        player.chosenWeapon = this;
-        Debug.Log("Bow equipped");
-        return true;
-    }
 }

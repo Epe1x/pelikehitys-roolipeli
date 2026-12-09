@@ -1,7 +1,10 @@
 using UnityEngine;
 
-public class Nuoli : Tavara
+public class Nuoli : Projectile
 {
+    // Nuolet jäävät maahan ja ne voi poimia uudelleen
+    public override bool StaysAfterLanding => true;
+
     public ArrowType ArrowType;
 
     public GameObject arrowPrefab;

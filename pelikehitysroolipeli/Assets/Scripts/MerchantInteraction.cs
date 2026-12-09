@@ -100,6 +100,7 @@ public class MerchantInteraction : MonoBehaviour
         if (!PlayerDataManager.Instance.TakeCoins(cost))
         {
             Debug.Log("Not enough coins");
+            AudioManager.Play(SoundEffect.InvalidAction);
             return;
         }
 
@@ -140,10 +141,13 @@ public class MerchantInteraction : MonoBehaviour
             PlayerDataManager.Instance.KeepItem(arrowItem);
             player.UpdateInventoryUI();
             Debug.Log("Arrow added to inventory: " + arrowItem.itemName);
+            AudioManager.Play(SoundEffect.Purchase);
         }
         else
         {
             Debug.Log("Inventory full");
+            PlayerDataManager.Instance.AddCoins(cost);   // Rahat takaisin, nuoli ei mahtunut
+            AudioManager.Play(SoundEffect.InvalidAction);
             Destroy(arrowObj);
         }
         Debug.Log("Inventory count: " + player.playerReppu.GetItems().Count);
@@ -162,10 +166,12 @@ public class MerchantInteraction : MonoBehaviour
         {
             PlayerDataManager.Instance.AddHealth(health);
             Debug.Log("Bought food: " + food);
+            AudioManager.Play(SoundEffect.Purchase);
         }
         else
         {
             Debug.Log("Not enough coins");
+            AudioManager.Play(SoundEffect.InvalidAction);
         }
     }
 

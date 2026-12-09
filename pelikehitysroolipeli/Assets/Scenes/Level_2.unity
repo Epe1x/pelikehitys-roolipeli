@@ -692,6 +692,8 @@ MonoBehaviour:
   - {fileID: 7394106372891857871, guid: 40c2e77c05b1dd549862f103d0d31a11, type: 3}
   - {fileID: 8273406503929629108, guid: 4d3f8834d831ba14294045a50f9a3329, type: 3}
   - {fileID: 4398921815858031756, guid: c4f07d94e67ceb74088e8d5ed97f2771, type: 3}
+  - {fileID: 8500000000000000001, guid: d1e2f3a4b5c64d7e8f9a0b1c2d3e4f01, type: 3}
+  - {fileID: 8600000000000000001, guid: d1e2f3a4b5c64d7e8f9a0b1c2d3e4f02, type: 3}
   saveFileName: savegame.json
 --- !u!4 &340299305
 Transform:
@@ -9637,7 +9639,7 @@ PrefabInstance:
       propertyPath: doorUI
       value: 
       objectReference: {fileID: 1376897313}
-    - target: {fileID: 1763403183039320973, guid: a742a6290b12b72489ae85a1db41017d, type: 3}
+    - target: {fileID: 8400000000000000001, guid: a742a6290b12b72489ae85a1db41017d, type: 3}
       propertyPath: firePoint
       value: 
       objectReference: {fileID: 885443634}

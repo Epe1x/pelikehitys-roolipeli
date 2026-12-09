@@ -1,0 +1,227 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8700000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8700000000000000002}
+  - component: {fileID: 8700000000000000003}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8700000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8700000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8700000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8700000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 295c9bcab39f79145b570d153f1306b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  sounds:
+  - effect: 0
+    clips:
+    - {fileID: 8300000, guid: d4a853c343f7cbe650132b8e02bc845b, type: 3}
+    - {fileID: 8300000, guid: 24b493d07efa86b4a518377bd1ec8163, type: 3}
+    volume: 0.6
+    pitchVariation: 0.1
+    minInterval: 0.35
+    allowOverlap: 0
+    important: 0
+    playWhilePaused: 0
+  - effect: 1
+    clips:
+    - {fileID: 8300000, guid: 9a1b9b7610654db292223935ae593a96, type: 3}
+    volume: 0.9
+    pitchVariation: 0.05
+    minInterval: 0.2
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 0
+  - effect: 2
+    clips:
+    - {fileID: 8300000, guid: f275c3d2ba9f9f29f285b6245c2fb5b4, type: 3}
+    volume: 0.9
+    pitchVariation: 0.05
+    minInterval: 0.2
+    allowOverlap: 0
+    important: 0
+    playWhilePaused: 0
+  - effect: 3
+    clips:
+    - {fileID: 8300000, guid: a9f7bd53d67a2bd7a76867904e833055, type: 3}
+    volume: 0.8
+    pitchVariation: 0.05
+    minInterval: 0.2
+    allowOverlap: 0
+    important: 0
+    playWhilePaused: 0
+  - effect: 4
+    clips:
+    - {fileID: 8300000, guid: 0a058e7d33d76bd98fa6e24549616284, type: 3}
+    - {fileID: 8300000, guid: e77a3d251a7b23ed569b3469d15d31e0, type: 3}
+    volume: 0.6
+    pitchVariation: 0
+    minInterval: 0.25
+    allowOverlap: 0
+    important: 0
+    playWhilePaused: 1
+  - effect: 5
+    clips:
+    - {fileID: 8300000, guid: 0d84e0adafb07017d5d96a83740d1e8c, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    minInterval: 1
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 0
+  - effect: 6
+    clips:
+    - {fileID: 8300000, guid: 5b5630b9f6190ed06c9cb695d81f5ce0, type: 3}
+    - {fileID: 8300000, guid: fb16de2866bcfbd4a0fbf8229a89e8e7, type: 3}
+    volume: 0.8
+    pitchVariation: 0.03
+    minInterval: 0.08
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 1
+  - effect: 7
+    clips:
+    - {fileID: 8300000, guid: 7ac628a2e3655745adba4e92047263ea, type: 3}
+    - {fileID: 8300000, guid: 6fbb3888d6389f3f5bca0bec8a3c3bd9, type: 3}
+    volume: 0.6
+    pitchVariation: 0.08
+    minInterval: 0.05
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 8
+    clips:
+    - {fileID: 8300000, guid: 76e0185d57e064bab5650691b3104656, type: 3}
+    - {fileID: 8300000, guid: d0852afa147c3908d06f6e30b1e50e5c, type: 3}
+    volume: 0.8
+    pitchVariation: 0.1
+    minInterval: 0.05
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 9
+    clips:
+    - {fileID: 8300000, guid: b10d390b3aa412528878c035c52e1bfd, type: 3}
+    volume: 0.8
+    pitchVariation: 0.08
+    minInterval: 0.05
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 10
+    clips:
+    - {fileID: 8300000, guid: 1e6e25e737a0b06d06a7d39a71b7b2c4, type: 3}
+    volume: 0.7
+    pitchVariation: 0.08
+    minInterval: 0.1
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 11
+    clips:
+    - {fileID: 8300000, guid: e1d8b7d91de4e3d245293c9d763ffdae, type: 3}
+    volume: 0.6
+    pitchVariation: 0.08
+    minInterval: 0.1
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 12
+    clips:
+    - {fileID: 8300000, guid: 2da2847184729c965b9ae4879e3817e4, type: 3}
+    - {fileID: 8300000, guid: ec5efe6aff05602fc0dcc1c5ab10c133, type: 3}
+    volume: 0.7
+    pitchVariation: 0.1
+    minInterval: 0.06
+    allowOverlap: 1
+    important: 0
+    playWhilePaused: 0
+  - effect: 13
+    clips:
+    - {fileID: 8300000, guid: d440199d369ac5185ccb3290251472d3, type: 3}
+    volume: 0.8
+    pitchVariation: 0.1
+    minInterval: 0.15
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 0
+  - effect: 14
+    clips:
+    - {fileID: 8300000, guid: 7448fe54c24be4dcfb0b75f059f83fc4, type: 3}
+    volume: 0.8
+    pitchVariation: 0.08
+    minInterval: 0.3
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 0
+  - effect: 15
+    clips:
+    - {fileID: 8300000, guid: 8425142fe67b4bb6959086d6380f5d62, type: 3}
+    volume: 0.35
+    pitchVariation: 0
+    minInterval: 0
+    allowOverlap: 0
+    important: 0
+    playWhilePaused: 0
+  - effect: 16
+    clips:
+    - {fileID: 8300000, guid: 8fa13f9be58ae8f6ddedd6e94883aa5b, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+    minInterval: 0.5
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 1
+  - effect: 17
+    clips:
+    - {fileID: 8300000, guid: c6c2ca937d64da6c9408d89a7d3e48bb, type: 3}
+    volume: 0.9
+    pitchVariation: 0
+    minInterval: 1
+    allowOverlap: 0
+    important: 1
+    playWhilePaused: 1
+  sfxVolume: 0.8
+  maxSimultaneousSounds: 8
+  sceneMusic:
+  - sceneName: Level_1
+    music: {fileID: 8300000, guid: 6448cc097006f763cbd27198d83c7363, type: 3}
+  - sceneName: Level_2
+    music: {fileID: 8300000, guid: 53829b76426d236e8be9529706c9255b, type: 3}
+  defaultMusic: {fileID: 8300000, guid: 6448cc097006f763cbd27198d83c7363, type: 3}
+  musicVolume: 0.4
+  musicFadeTime: 1.5
+  pausedMusicVolume: 0.25
+  muted: 0

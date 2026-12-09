@@ -10,6 +10,7 @@ public class SavePoint : MonoBehaviour
         if (PlayerDataManager.Instance.SaveData())
         {
             Toast.Show("Peli tallennettu");
+            AudioManager.Play(SoundEffect.GameSaved);
         }
     }
 }

@@ -1,10 +1,9 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class ArrowController : MonoBehaviour
+public class ProjectileController : MonoBehaviour
 {
     public float speed = 14f;
-    public float maxDistance = 12f;
 
     [Tooltip("Nuolen kuva osoittaa ylöspäin, joten sitä käännetään -90 astetta lentosuuntaan nähden")]
     public float spriteAngleOffset = -90f;
@@ -13,16 +12,18 @@ public class ArrowController : MonoBehaviour
 
     Rigidbody2D rb;
     Collider2D col;
-    Nuoli nuoli;
+    Projectile projectile;
     Vector2 startPosition;
     Vector2 flyDirection;
     Transform shooter;
+    int damage;
+    float maxDistance;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
-        nuoli = GetComponent<Nuoli>();
+        projectile = GetComponent<Projectile>();
 
         MakePickup();
     }
@@ -36,11 +37,23 @@ public class ArrowController : MonoBehaviour
         col.isTrigger = true;
     }
 
-    public void Launch(Vector2 direction, Transform shotBy)
+    public void Launch(Vector2 direction, Transform shotBy, WeaponDataSO weapon = null)
     {
         shooter = shotBy;
         flyDirection = direction.normalized;
         startPosition = transform.position;
+
+        damage = projectile != null ? projectile.damage : 1;
+        maxDistance = projectile != null ? projectile.range : 10f;
+        float launchSpeed = speed;
+
+        if (weapon != null)
+        {
+            damage = weapon.weaponType == WeaponType.Ranged ? damage + weapon.damage : weapon.damage;
+            maxDistance = weapon.range;
+            launchSpeed = weapon.projectileSpeed;
+        }
+
         IsFlying = true;
 
         float angle = Mathf.Atan2(flyDirection.y, flyDirection.x) * Mathf.Rad2Deg + spriteAngleOffset;
@@ -48,7 +61,7 @@ public class ArrowController : MonoBehaviour
 
         rb.bodyType = RigidbodyType2D.Kinematic;
         col.isTrigger = true;
-        rb.linearVelocity = flyDirection * speed;
+        rb.linearVelocity = flyDirection * launchSpeed;
     }
 
     void Update()
@@ -61,16 +74,14 @@ public class ArrowController : MonoBehaviour
 
     void Land()
     {
-        MakePickup();
-    }
-
-    private int GetDamage()
-    {
-        if (nuoli == null)
+        if (projectile != null && projectile.StaysAfterLanding)
         {
-            return 1;
+            MakePickup();
         }
-        return ArrowDatabase.GetArrowDamage(nuoli.ArrowType);
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     void OnTriggerEnter2D(Collider2D other)
@@ -84,8 +95,9 @@ public class ArrowController : MonoBehaviour
         IDamageable damageable = other.GetComponentInParent<IDamageable>();
         if (damageable != null)
         {
-            Debug.Log("Arrow hit: " + other.gameObject.name);
-            damageable.TakeDamage(GetDamage());
+            Debug.Log(name + " hit " + other.gameObject.name + " for " + damage);
+            AudioManager.Play(SoundEffect.EnemyHit);
+            damageable.TakeDamage(damage);
             Destroy(gameObject);
             return;
         }
